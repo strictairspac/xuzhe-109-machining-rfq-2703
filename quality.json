@@ -101,9 +101,11 @@
       "paths": [
         "app/service.py",
         "app/search.py",
+        "app/coverage.py",
         "app/domain/capability.py",
         "app/domain/contracts.py",
         "app/domain/engine.py",
+        "app/domain/coverage.py",
         "app/domain/workflow.py"
       ],
       "tests": [
@@ -116,7 +118,18 @@
         "tests/test_domain.py::RFQTests.test_retry_does_not_spend_capacity_again_or_change_scope",
         "tests/test_domain.py::RFQTests.test_delayed_supplier_updates_cannot_resurrect_fulfillment",
         "tests/test_domain.py::RFQTests.test_capacity_ceil_for_nondivisible_batch",
-        "tests/test_domain.py::RFQTests.test_logical_clock_rejects_backdated_hold_overlap"
+        "tests/test_domain.py::RFQTests.test_logical_clock_rejects_backdated_hold_overlap",
+        "tests/test_coverage_feature.py::CoverageMathTests::test_seed_catalog_counts_all_three_qualified_points",
+        "tests/test_coverage_feature.py::CoverageMathTests::test_floor_division_discards_sub_thirty_remainder",
+        "tests/test_coverage_feature.py::CoverageMathTests::test_back_row_qualified_points_are_never_dropped",
+        "tests/test_coverage_feature.py::CoverageMathTests::test_active_hold_reduces_windows_only_inside_interval",
+        "tests/test_coverage_feature.py::CoverageMathTests::test_suspended_point_is_excluded_and_resume_restores_it",
+        "tests/test_coverage_feature.py::CoverageServiceTests::test_operate_hold_then_cancel_reflected_on_next_service_read",
+        "tests/test_coverage_feature.py::CoverageReleaseSafetyTests::test_failed_publication_keeps_old_complete_summary",
+        "tests/test_coverage_feature.py::CoverageReleaseSafetyTests::test_publish_and_rollback_pin_complete_non_mixed_membership",
+        "tests/test_coverage_feature.py::CoverageHttpTests::test_http_contract_routes_auth_and_validation",
+        "tests/test_coverage_feature.py::CoverageCliTests::test_cli_coverage_reads_stdin_and_prints_headline",
+        "tests/test_coverage_feature.py::CoveragePerformanceTests::test_4200_points_18_concurrent_reads_under_450ms"
       ]
     }
   ],
@@ -156,6 +169,26 @@
     {
       "risk": "游标翻页期间的新变化打乱当前批次复核",
       "test": "tests/test_deltas.py::DeltaTests.test_page_bounds_do_not_move_with_new_writes"
+    },
+    {
+      "risk": "覆盖摘要按 top-N 检索结果汇总导致后排合格点漏算、窗口总数偏小",
+      "test": "tests/test_coverage_feature.py::CoverageMathTests::test_back_row_qualified_points_are_never_dropped"
+    },
+    {
+      "risk": "不足 30 分钟的余量被计入窗口或无窗口点混入供应点数",
+      "test": "tests/test_coverage_feature.py::CoverageMathTests::test_floor_division_discards_sub_thirty_remainder"
+    },
+    {
+      "risk": "取消锁定未归还分钟或停接点仍被计窗口",
+      "test": "tests/test_coverage_feature.py::CoverageServiceTests::test_operate_hold_then_cancel_reflected_on_next_service_read"
+    },
+    {
+      "risk": "发布切换失败或滚动期间摘要混入两版供应点",
+      "test": "tests/test_coverage_feature.py::CoverageReleaseSafetyTests::test_failed_publication_keeps_old_complete_summary"
+    },
+    {
+      "risk": "4200 点 18 并发下覆盖计算超过 450 毫秒",
+      "test": "tests/test_coverage_feature.py::CoveragePerformanceTests::test_4200_points_18_concurrent_reads_under_450ms"
     }
   ]
 }

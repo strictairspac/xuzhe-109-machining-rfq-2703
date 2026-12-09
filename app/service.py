@@ -6,13 +6,20 @@ from app.errors import BusinessError
 from app.jsoncodec import integer, object_value
 import platform
 from app.mutations import operate
-from app.search import live_search
+from app.search import CoverageResultCache, SnapshotCache, live_coverage, live_search
 
 
 class CatalogService:
     def __init__(self, database):
         self.store = Store(database)
         self.store.initialize()
+        # Process-local, generation-keyed snapshot cache.  Releases are
+        # immutable per generation; coverage reads pin the active generation
+        # inside one transaction, so the cache cannot mix two catalog versions.
+        self.snapshot_cache = SnapshotCache()
+        # Memoizes identical coverage reads for an immutable generation+query;
+        # every lock/cancel/intake mutation publishes a new generation.
+        self.coverage_cache = CoverageResultCache()
 
     def seed(self):
         with self.store.transaction(write=True) as db:
@@ -50,6 +57,31 @@ class CatalogService:
             if observe:
                 result["impression_id"] = feedback.expose(db, actor.name, result["generation"], result)
             return result
+
+    def coverage(self, actor, query):
+        """Read the full-catalog 30-minute window coverage summary.
+
+        Requires the same ``search`` permission as online querying, so the
+        viewer role (including the procurement supervisor's account) can read
+        it.  The computation runs in one read transaction pinned to the active
+        release and its currently valid locks.  Accepts either the raw RFQ
+        query object or the HTTP-style ``{"query": {...}}`` envelope.
+        """
+        actor.require("search")
+        if isinstance(query, dict) and not isinstance(query.get("process"), str) and \
+                isinstance(query.get("query"), dict):
+            query = query["query"]
+        with self.store.transaction() as db:
+            return live_coverage(db, query, actor, cache=self.snapshot_cache,
+                                 result_cache=self.coverage_cache)
+
+    def coverage_summary(self, actor, query):
+        """Alias for :meth:`coverage` matching the ``coverage_summary`` name."""
+        return self.coverage(actor, query)
+
+    def window_coverage(self, actor, query):
+        """Another alias for the coverage read."""
+        return self.coverage(actor, query)
 
     def preview(self, actor, payload):
         actor.require("preview")

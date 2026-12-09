@@ -54,6 +54,8 @@ def command_handler(args, service, actor):
     body = input_file(args.input)
     if command == "search":
         return service.search(actor, body, args.observe)
+    if command in {"coverage", "coverage-summary"}:
+        return service.coverage(actor, body)
     if command == "preview":
         return service.preview(actor, body)
     if command == "feedback":

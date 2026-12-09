@@ -55,6 +55,14 @@ class Request:
 
 
 def orientation(size, envelope, rotatable):
+    # The selection key prefers the unturned ordering ``(0, 1, 2)`` whenever it
+    # is viable (its first key component ``axis != (0, 1, 2)`` is False, which
+    # beats every turned ordering).  Check that common case with three
+    # comparisons instead of enumerating all six permutations; the slower
+    # exhaustive branch below keeps the exact clearance/tie-break rule for
+    # shops that only fit after rotating the blank.
+    if all(value <= maximum for value, maximum in zip(size, envelope)):
+        return (0, 1, 2)
     orderings = permutations(range(3)) if rotatable else [(0, 1, 2)]
     viable = []
     for axis in orderings:

@@ -43,3 +43,10 @@ def evaluate(query, records, policy, context):
     options.sort(key=lambda item: (ROUTE[item["route"]], item["required_minutes"],
                                    -item["tolerance_margin_um"], -item["remaining_after"], item["id"]))
     return {"items": options[:10], "excluded": dict(sorted(excluded.items())), "window": request.window}
+
+
+# Coverage aggregation is a sibling read model over the same matching and
+# lock accounting.  Re-exported here so ``from app.domain.engine import
+# coverage_summary`` works; the import stays at the bottom to avoid the
+# coverage <-> engine import cycle.
+from .coverage import WINDOW_MINUTES, coverage, coverage_summary  # noqa: E402

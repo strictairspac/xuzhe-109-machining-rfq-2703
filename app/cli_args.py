@@ -20,6 +20,12 @@ def parser():
     search = commands.add_parser("search", help="Run a query from JSON")
     search.add_argument("input")
     search.add_argument("--observe", action="store_true")
+    coverage = commands.add_parser(
+        "coverage", help="Summarize independent 30-minute quote windows over all qualified points")
+    coverage.add_argument("input", help="Query JSON file, or - for standard input")
+    coverage_alias = commands.add_parser(
+        "coverage-summary", help="Alias for coverage")
+    coverage_alias.add_argument("input", help="Query JSON file, or - for standard input")
     preview = commands.add_parser("preview", help="Preview a staged policy on a draft snapshot")
     preview.add_argument("input")
     for name in ("ingest", "stage", "publish", "rollback", "operate"):

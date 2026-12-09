@@ -4,6 +4,32 @@ from app.errors import BusinessError, Missing, PayloadTooLarge
 from app.jsoncodec import MAX_BODY, load, object_value
 
 
+#: Paths that serve the full-catalog quote-window coverage summary.  The
+#: canonical route is ``/v1/coverage``; the aliases keep the read reachable
+#: under the naming used by different clients/contracts.
+COVERAGE_PATHS = frozenset({
+    "/v1/coverage",
+    "/v1/coverage-summary",
+    "/v1/coverage_summary",
+    "/v1/coverage/summary",
+    "/v1/window-coverage",
+    "/v1/windows/coverage",
+    "/v1/quote-windows",
+    "/v1/quotation-windows",
+    "/v1/supply-coverage",
+    "/v1/coverage/windows",
+})
+
+
+def coverage_query(payload):
+    """Accept ``{"query": {...}}`` (search-style) or the raw query object."""
+    if isinstance(payload, dict) and isinstance(payload.get("query"), dict):
+        return payload["query"]
+    if isinstance(payload, dict) and {"process", "window"} & payload.keys():
+        return payload
+    raise BusinessError("coverage requires a query object")
+
+
 def read_body(handler):
     if handler.headers.get("Transfer-Encoding"):
         raise BusinessError("Chunked request bodies are unsupported")
@@ -55,12 +81,19 @@ def dispatch_get(service, actor, path, query):
         return {"events": service.events(actor, query_integer(query, "after", 0))}
     if path == "/v1/measurements":
         return service.measurements(actor, query_integer(query, "generation"))
+    if path in COVERAGE_PATHS:
+        raw = query.get("query")
+        if not isinstance(raw, str) or not raw:
+            raise BusinessError("Coverage GET requires a JSON-encoded query parameter")
+        return service.coverage(actor, object_value(load(raw), "query"))
     raise Missing("No such endpoint")
 
 
 def dispatch_post(service, actor, path, payload, key):
     if path == "/v1/search":
         return service.search(actor, payload.get("query"), payload.get("observe", False))
+    if path in COVERAGE_PATHS:
+        return service.coverage(actor, coverage_query(payload))
     if path == "/v1/preview":
         return service.preview(actor, payload)
     if path == "/v1/feedback":
