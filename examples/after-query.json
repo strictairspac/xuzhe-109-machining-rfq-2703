@@ -1,0 +1,18 @@
+{
+  "process": "mill",
+  "material": "al6061",
+  "dimensions_mm": [
+    110,
+    60,
+    35
+  ],
+  "tolerance_um": 20,
+  "quantity": 112,
+  "certificates": [
+    "inspection"
+  ],
+  "allow_alternatives": true,
+  "axis_locked": false,
+  "window": "ops-42",
+  "minute": 160
+}

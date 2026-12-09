@@ -1,0 +1,8 @@
+{
+  "command": "suspend_intake",
+  "payload": {
+    "id": "V-MILL",
+    "sequence": 4
+  },
+  "expected_generation": 1
+}

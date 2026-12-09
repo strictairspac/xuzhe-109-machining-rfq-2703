@@ -1,0 +1,13 @@
+{
+  "process": "mill",
+  "material": "al6061",
+  "dimensions_mm": [
+    110,
+    60,
+    0
+  ],
+  "tolerance_um": 20,
+  "quantity": 112,
+  "window": "ops-42",
+  "minute": 160
+}
